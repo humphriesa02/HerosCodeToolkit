@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccceee92549e8794fa56bb125d6a0609, type: 3}
-  m_Name: DefaultPlayerValues
+  m_Name: Default2DPlayer
   m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::PlayerValues
   inputBuffer: 0.15
+  controlScheme: 1
   maxSpeed: 5
   maxAcceleration: 25
   maxAirAcceleration: 10

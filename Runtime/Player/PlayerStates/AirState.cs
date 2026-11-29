@@ -12,13 +12,13 @@ namespace HerosCode.Toolkit.Player
         public override void Enter()
         {
             base.Enter();
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxSpeed);
         }
 
         public override void LogicUpdate()
         {
             base.LogicUpdate();
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxSpeed);
         }
 
         public override void PhysicsUpdate()

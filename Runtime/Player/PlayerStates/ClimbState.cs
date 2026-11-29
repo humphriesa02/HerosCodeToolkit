@@ -21,7 +21,7 @@ namespace HerosCode.Toolkit.Player
         {
             base.LogicUpdate();
             // contex isclimbing changes this automatically
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxClimbSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxClimbSpeed);
             FaceWall(false);
         }
 

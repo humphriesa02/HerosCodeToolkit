@@ -14,6 +14,12 @@ namespace HerosCode.Toolkit.Player
         [Header("Input")]
         [Tooltip("Ensures input isn't dropped immediately when a frame ends. Extends input signals over a few frames instead.")]
         public float inputBuffer = 0.12f;
+        public enum ControlScheme
+        {
+            FreeXZ,       // stick X/Y -> world X/Z
+            SideScrollX,  // stick X -> world X, stick Y not used for walking
+        }
+        public ControlScheme controlScheme = ControlScheme.FreeXZ;
 
         [Header("Movement")]
         [Range(0f, 100f)]

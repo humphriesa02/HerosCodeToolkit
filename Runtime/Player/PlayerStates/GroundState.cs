@@ -20,7 +20,7 @@ namespace HerosCode.Toolkit.Player
         public override void LogicUpdate()
         {
             base.LogicUpdate();
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxSpeed);
         }
 
         public override void PhysicsUpdate()
@@ -35,7 +35,7 @@ namespace HerosCode.Toolkit.Player
             // Prevent sliding down slopes
             if (context.onGround && context.velocity.sqrMagnitude < 0.01f)
             {
-                context.velocity += context.contactNormal * (Vector3.Dot(Physics.gravity, context.contactNormal) * Time.fixedDeltaTime);
+                context.velocity += context.contactNormal * (Vector3.Dot(context.gravity, context.contactNormal) * Time.fixedDeltaTime);
             }
             else
             {

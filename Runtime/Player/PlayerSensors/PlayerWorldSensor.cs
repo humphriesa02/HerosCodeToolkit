@@ -6,59 +6,45 @@ namespace HerosCode.Toolkit.Player
     /// Collect information from the world -
     /// populate <see cref="PlayerContext"/>
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
-    public class PlayerWorldSensor : MonoBehaviour, IPlayerSensor
+    public abstract class PlayerWorldSensor : MonoBehaviour, IPlayerSensor
     {
-        // ex;
-        // wall collider
-        // depth guage
-        // etc.
-        private Rigidbody rb, connectedBody, previousConnectedBody;
-        private PlayerValues values;
-        private PlayerContext context;
+
+        protected PlayerValues values;
+        protected PlayerContext context;
 
         // Updated locally when evaluate collision executes - OnCollision events
-        private Vector3 localGroundContactNormal, localSteepContactNormal, localClimbContactNormal, lastClimbNormal;
-        private Vector3 connectionWorldPosition, connectionLocalPosition;
-        private int groundContactCount, steepContactCount, climbContactCount;
-        private float submergence;
+        protected Vector3 localGroundContactNormal, localSteepContactNormal, localClimbContactNormal, lastClimbNormal;
+        protected Vector3 connectionWorldPosition, connectionLocalPosition;
+        protected int groundContactCount, steepContactCount, climbContactCount;
+        protected float submergence;
 
-        public void Initialize(PlayerContext _context, PlayerValues _values)
+        public virtual void Initialize(PlayerContext _context, PlayerValues _values)
         {
-            rb = GetComponent<Rigidbody>();
-            rb.useGravity = false;
             context = _context;
             values = _values;
         }
 
         public void CollectData(PlayerContext context) { }
 
-        public void FixedCollectData(PlayerContext context)
+        public virtual void FixedCollectData(PlayerContext context)
         {
-            context.velocity = rb.linearVelocity;
-
             CollectGroundingData(context);
+            CollectAxesData();
+            CollectConnectedBodyData();
+        }
 
-            if (context.isClimbing)
-            {
-                context.xAxis = PlayerStateUtil.ProjectOnPlane(Vector3.Cross(context.climbNormal, Vector3.up), context.climbNormal);
-                context.zAxis = PlayerStateUtil.ProjectOnPlane(Vector3.up, context.climbNormal);
-            }
-            else
-            {
-                context.xAxis = ProjectOnContactPlane(Vector3.right).normalized;
-                context.zAxis = ProjectOnContactPlane(Vector3.forward).normalized;
-            }
-
+        /// <summary>
+        /// Clear ground and steep values for a fresh check.
+        /// Subclasses override to also reset their connected body, then call base.
+        /// </summary>
+        /// <param name="context"></param>
+        public virtual void ClearData(PlayerContext context)
+        {
+            groundContactCount = steepContactCount = climbContactCount = 0;
+            localGroundContactNormal = localSteepContactNormal = localClimbContactNormal = Vector3.zero;
             context.connectionVelocity = Vector3.zero;
             context.connectionAngularVelocity = Vector3.zero;
-            if (connectedBody)
-            {
-                if (connectedBody.isKinematic || connectedBody.mass >= rb.mass)
-                {
-                    UpdateConnectionState(context);
-                }
-            }
+            submergence = 0f;
         }
 
         /// <summary>
@@ -80,6 +66,20 @@ namespace HerosCode.Toolkit.Player
             context.submergence = submergence;
             context.inWater = submergence > 0f;
             context.contactNormal = localGroundContactNormal;
+        }
+
+        private void CollectAxesData()
+        {
+            if (context.isClimbing)
+            {
+                context.xAxis = PlayerStateUtil.ProjectOnPlane(Vector3.Cross(context.climbNormal, Vector3.up), context.climbNormal);
+                context.zAxis = PlayerStateUtil.ProjectOnPlane(Vector3.up, context.climbNormal);
+            }
+            else
+            {
+                context.xAxis = ProjectOnContactPlane(Vector3.right).normalized;
+                context.zAxis = ProjectOnContactPlane(Vector3.forward).normalized;
+            }
         }
 
         private void ResolveGrounding(PlayerContext context)
@@ -135,176 +135,21 @@ namespace HerosCode.Toolkit.Player
         }
 
         /// <summary>
-        /// Clear ground and steep values for a fresh check
-        /// </summary>
-        /// <param name="context"></param>
-        public void ClearData(PlayerContext context)
-        {
-            groundContactCount = steepContactCount = climbContactCount = 0;
-            localGroundContactNormal = localSteepContactNormal = localClimbContactNormal = Vector3.zero;
-            context.connectionVelocity = Vector3.zero;
-            context.connectionAngularVelocity = Vector3.zero;
-            previousConnectedBody = connectedBody;
-            connectedBody = null;
-            submergence = 0f;
-        }
-
-        /// <summary>
         /// For ground snapping - raycast downwards to check for viable ground,
         /// if it exists use its normal. Later on, ground state will stick us
         /// to this normal.
         /// </summary>
         /// <returns></returns>
-        private bool ProbeGround(PlayerContext context, out Vector3 normal)
-        {
-            normal = Vector3.up;
-            if (context.stepsSinceLastGrounded > 1 || context.stepsSinceImpulse <= 2)
-            {
-                return false;
-            }
-            var speed = context.velocity.magnitude;
-            if (speed > values.maxSnapSpeed)
-            {
-                return false;
-            }
-            if (!Physics.Raycast(
-                rb.position,
-                Vector3.down,
-                out RaycastHit hit,
-                values.probeDistance,
-                values.probeMask,
-                QueryTriggerInteraction.Ignore))
-            {
-                return false;
-            }
-            if (hit.normal.y < GetMinDot(hit.collider.gameObject.layer))
-            {
-                return false;
-            }
-            normal = hit.normal;
-            connectedBody = hit.rigidbody;
-            return true;
-        }
-
-        private bool ProbeWater()
-        {
-            Vector3 origin = rb.position + Vector3.up * values.submergenceOffset;
-
-            if (!Physics.Raycast(
-                origin,
-                Vector3.down,
-                out RaycastHit hit,
-                values.submergenceRange + 1f,
-                values.waterMask,
-                QueryTriggerInteraction.Collide))
-            {
-                return false;
-            }
-
-            // Distance between the player reference point and water surface.
-            float surfaceDistance = values.submergenceOffset - hit.distance;
-
-            return Mathf.Abs(surfaceDistance) <= values.waterProbeDistance;
-        }
-
-        private void OnCollisionEnter(Collision collision)
-        {
-            EvaluateCollision(collision);
-        }
-
-        private void OnCollisionStay(Collision collision)
-        {
-            EvaluateCollision(collision);
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if ((values.waterMask & (1 << other.gameObject.layer)) != 0)
-            {
-                EvaluateSubmergence(other);
-            }
-        }
-
-        private void OnTriggerStay(Collider other)
-        {
-            if ((values.waterMask & (1 << other.gameObject.layer)) != 0)
-            {
-                EvaluateSubmergence(other);
-            }
-        }
-
-        /// <summary>
-        /// Given a collision, determine if it is ground,
-        /// and update contact counts and normals accordingly
+        protected abstract bool ProbeGround(PlayerContext context, out Vector3 normal);
+        // <summary>
+        /// Is the water surface close enough to the player to keep swimming?
         /// </summary>
-        /// <param name="collision"></param>
-        private void EvaluateCollision(Collision collision)
-        {
-            // TODO - fix this
-            // Informal swim check
-            if (values.waterMovement != PlayerValues.WaterMovement.None && submergence > 0f && submergence >= values.swimThreshold)
-                return;
-
-            var layer = collision.gameObject.layer;
-            var minDot = GetMinDot(layer);
-            for (int i = 0; i < collision.contactCount; i++)
-            {
-                Vector3 normal = collision.GetContact(i).normal;
-                // Ground check
-                if (normal.y >= minDot)
-                {
-                    groundContactCount += 1;
-                    localGroundContactNormal += normal;
-                    connectedBody = collision.rigidbody;
-                }
-                else
-                {
-                    // Steep check
-                    if (normal.y > -0.01f)
-                    {
-                        steepContactCount += 1;
-                        localSteepContactNormal += normal;
-                        if (groundContactCount == 0)
-                        {
-                            connectedBody = collision.rigidbody;
-                        }
-                    }
-                    // Climb check
-                    if (normal.y >= values.MinClimbDotProduct &&
-                       (values.climbableMask & (1 << layer)) != 0
-                       )
-                    {
-                        climbContactCount += 1;
-                        localClimbContactNormal += normal;
-                        lastClimbNormal = normal;
-                        connectedBody = collision.rigidbody;
-                    }
-                }
-            }
-        }
+        protected abstract bool ProbeWater();
         /// <summary>
-        /// Similar to a ground check, but for water. Also,
-        /// we can measure how "in" the ground (water) we are, via
-        /// submergence
+        /// Resolve the body we're connected to (platform etc.) and set the
+        /// connection velocities on the context.
         /// </summary>
-        private void EvaluateSubmergence(Collider collider)
-        {
-            if (Physics.Raycast(rb.position + Vector3.up * values.submergenceOffset,
-                Vector3.down, out RaycastHit hit, values.submergenceRange + 1f,
-                values.waterMask, QueryTriggerInteraction.Collide)
-                )
-            {
-                submergence = 1f - hit.distance / values.submergenceRange;
-            }
-            else
-            {
-                submergence = 1f;
-            }
-            if (values.waterMovement != PlayerValues.WaterMovement.None && submergence > 0f && submergence >= values.swimThreshold)
-            {
-                connectedBody = collider.attachedRigidbody;
-            }
-        }
+        protected abstract void CollectConnectedBodyData();
 
         /// <summary>
         /// Crevice check, checks "are the steep surfaces I'm touching
@@ -347,22 +192,10 @@ namespace HerosCode.Toolkit.Player
             return vector - localGroundContactNormal * Vector3.Dot(vector, localGroundContactNormal);
         }
 
-        private float GetMinDot(int layer)
+        protected float GetMinDot(int layer)
         {
             return (values.stairsMask & (1 << layer)) == 0 ?
                 values.MinGroundDotProduct : values.MinStairsDotProduct;
-        }
-
-        private void UpdateConnectionState(PlayerContext context)
-        {
-            if (connectedBody == previousConnectedBody)
-            {
-                var connectionMovement = connectedBody.transform.TransformPoint(connectionLocalPosition) - connectionWorldPosition;
-                context.connectionVelocity = connectionMovement / Time.fixedDeltaTime;
-                context.connectionAngularVelocity = connectedBody.angularVelocity;
-            }
-            connectionWorldPosition = rb.position;
-            connectionLocalPosition = connectedBody.transform.InverseTransformPoint(connectionWorldPosition);
         }
 
         public void PreventSnapToGround()

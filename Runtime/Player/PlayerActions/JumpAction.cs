@@ -42,7 +42,7 @@ namespace HerosCode.Toolkit.Player
             // vertical bias
             jumpDirection = (jumpDirection + Vector3.up).normalized;
 
-            var jumpSpeed = Mathf.Sqrt(-2f * Physics.gravity.y * values.jumpHeight);
+            var jumpSpeed = Mathf.Sqrt(-2f * context.gravity.y * values.jumpHeight);
             if (context.inWater)
             {
                 jumpSpeed *= Mathf.Max(0f, 1f - context.submergence / values.swimThreshold);

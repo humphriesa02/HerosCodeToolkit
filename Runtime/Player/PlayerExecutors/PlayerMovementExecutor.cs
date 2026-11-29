@@ -5,17 +5,20 @@ namespace HerosCode.Toolkit.Player
     /// <summary>
     /// Applies actual movement to the player
     /// via <see cref="PlayerContext"/>
+    ///
+    /// The base drains impulses and applies drag. Subclasses (3D / 2D)
+    /// write the velocity to their body and handle facing.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
-    public class PlayerMovementExecutor : MonoBehaviour, IPlayerExecutor
+    public abstract class PlayerMovementExecutor : MonoBehaviour, IPlayerExecutor
     {
-        private PlayerValues playerValues;
-        private Rigidbody rb;
+        protected PlayerValues playerValues;
 
-        public void Initialize(PlayerContext context, PlayerValues values)
+        /// <summary>
+        /// Subclasses override to fetch their body, then call base.Initialize.
+        /// </summary>
+        public virtual void Initialize(PlayerContext context, PlayerValues values)
         {
             playerValues = values;
-            rb = GetComponent<Rigidbody>();
         }
 
         public void Execute(PlayerContext context)
@@ -30,21 +33,19 @@ namespace HerosCode.Toolkit.Player
             {
                 PlayerStateUtil.ApplyWaterDrag(context, playerValues.waterDrag);
             }
-            rb.linearVelocity = context.velocity;
+            ApplyVelocity(context.velocity);
             ApplyRotation(context);
         }
 
-        private void ApplyRotation(PlayerContext context)
-        {
-            Vector3 dir = context.lookDirection;
-            dir.y = 0f;
-            if (dir.sqrMagnitude < 0.0001f) return;
+        /// <summary>
+        /// Write the final velocity to the physics body.
+        /// </summary>
+        protected abstract void ApplyVelocity(Vector3 velocity);
 
-            Quaternion target = Quaternion.LookRotation(dir.normalized, Vector3.up);
-            Quaternion next = context.snapLook ? target : Quaternion.RotateTowards(rb.rotation, target, playerValues.turnSpeed * Time.fixedDeltaTime);
-
-            context.snapLook = false;
-            rb.MoveRotation(next);
-        }
+        /// <summary>
+        /// Turn the player toward context.lookDirection however this backend does it.
+        /// Should clear context.snapLook once it has been honored.
+        /// </summary>
+        protected abstract void ApplyRotation(PlayerContext context);
     }
 }

@@ -15,13 +15,13 @@ GameObject:
   - component: {fileID: 5544871637584206142}
   - component: {fileID: 3518843200992128598}
   - component: {fileID: 1419592765658732511}
-  - component: {fileID: 7742019943884908879}
-  - component: {fileID: 2322175073668532835}
+  - component: {fileID: 52517871639666148}
+  - component: {fileID: 6145390000752043570}
   - component: {fileID: 8973885676430987580}
   - component: {fileID: 6878947145887824953}
   - component: {fileID: 8979569052238195700}
   m_Layer: 7
-  m_Name: PrototypePlayer
+  m_Name: PrototypePlayer3D
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -165,8 +165,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c220c63050611664b8a916b24802eae2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerInputSensor
-  playerFocus: {fileID: 0}
---- !u!114 &7742019943884908879
+--- !u!114 &52517871639666148
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -175,10 +174,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 982472581613581291}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a58c26be02520394f935c1aa31b02e17, type: 3}
+  m_Script: {fileID: 11500000, guid: c0aa0c96cce02f04aae504d5fcaf93a7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerWorldSensor
---- !u!114 &2322175073668532835
+  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerWorldSensor3D
+--- !u!114 &6145390000752043570
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -187,9 +186,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 982472581613581291}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f25c54695d71db6479c6e73993e9f756, type: 3}
+  m_Script: {fileID: 11500000, guid: d1620d797f63ed646af48987c142d093, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerMovementDriver
+  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerMovementExecutor3D
 --- !u!114 &8973885676430987580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -217,7 +216,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Player.PlayerRollingVisualExecutor
   ball: {fileID: 70581447353125699}
   characterModel: {fileID: 8750514548843189408}
-  forceRolling: 1
 --- !u!114 &8979569052238195700
 MonoBehaviour:
   m_ObjectHideFlags: 0

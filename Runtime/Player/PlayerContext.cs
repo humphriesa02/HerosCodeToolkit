@@ -49,6 +49,7 @@ namespace HerosCode.Toolkit.Player
         #endregion
 
         #region World
+        public Vector3 gravity; // Gravity acting on the player
         public bool onGround;
         public bool onSteep; // Too steep to be on ground, but not ceiling or overhang
         public bool isClimbing; // On a wall, climbing

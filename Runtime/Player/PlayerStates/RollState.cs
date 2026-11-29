@@ -19,7 +19,7 @@ namespace HerosCode.Toolkit.Player
         public override void LogicUpdate()
         {
             base.LogicUpdate();
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxRollSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxRollSpeed);
         }
 
         public override void PhysicsUpdate()

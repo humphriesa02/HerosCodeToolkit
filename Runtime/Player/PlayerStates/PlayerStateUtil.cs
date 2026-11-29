@@ -33,16 +33,22 @@ namespace HerosCode.Toolkit.Player
 
         // Given a 2D vector comprising move input action values, turn them into a desired velocity
         // based on max speed and the player's input space, if one exists (else world space)
-        public static void ConvertMoveInputToDesiredVelocity(PlayerContext context, float maxSpeed)
+        public static void ConvertMoveInputToDesiredVelocity(PlayerContext context, PlayerValues.ControlScheme controlScheme, float maxSpeed)
         {
+            if (controlScheme == PlayerValues.ControlScheme.SideScrollX && !context.isClimbing)
+            {
+                var x = Mathf.Clamp(context.moveInput.x, -1f, 1f);
+                context.desiredVelocity = new Vector3(x, 0f, 0f) * maxSpeed;
+                return;
+            }
             var input = Vector2.ClampMagnitude(context.moveInput, 1f);
             if (context.playerInputSpace && !context.isClimbing)
             {
-                Vector3 forward = context.playerInputSpace.forward;
+                var forward = context.playerInputSpace.forward;
                 forward.y = 0f;
                 forward.Normalize();
 
-                Vector3 right = context.playerInputSpace.right;
+                var right = context.playerInputSpace.right;
                 right.y = 0f;
                 right.Normalize();
 
@@ -62,7 +68,7 @@ namespace HerosCode.Toolkit.Player
         {
             // Todo - clean this up
             if (context.inWater) ApplyWaterGravity(context, values.buoyancy);
-            else context.velocity += Physics.gravity * Time.fixedDeltaTime;
+            else context.velocity += context.gravity * Time.fixedDeltaTime;
         }
 
         /// <summary>
@@ -104,7 +110,7 @@ namespace HerosCode.Toolkit.Player
 
         public static void ApplyWaterGravity(PlayerContext context, float buoyancy)
         {
-            context.velocity += Physics.gravity * ((1f - buoyancy * context.submergence) * Time.fixedDeltaTime);
+            context.velocity += context.gravity * ((1f - buoyancy * context.submergence) * Time.fixedDeltaTime);
         }
     }
 }

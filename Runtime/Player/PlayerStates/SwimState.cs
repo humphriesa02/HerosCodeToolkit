@@ -14,7 +14,7 @@ namespace HerosCode.Toolkit.Player
         public override void LogicUpdate()
         {
             base.LogicUpdate();
-            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.maxSwimSpeed);
+            PlayerStateUtil.ConvertMoveInputToDesiredVelocity(context, values.controlScheme, values.maxSwimSpeed);
         }
 
         public override void PhysicsUpdate()

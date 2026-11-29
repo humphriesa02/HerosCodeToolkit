@@ -5,7 +5,6 @@ namespace HerosCode.Toolkit.Player
     /// <summary>
     /// // Visual only: shows a ball and rolls it so its surface matches the player's motion.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
     public class PlayerRollingVisualExecutor : MonoBehaviour, IPlayerExecutor
     {
         [SerializeField, Tooltip("The ball child: a mesh with no collider. Rotated so its poles point sideways")]
@@ -15,12 +14,10 @@ namespace HerosCode.Toolkit.Player
         private GameObject characterModel = default;
 
         private PlayerValues values;
-        private Rigidbody rb;
 
         public void Initialize(PlayerContext context, PlayerValues _values)
         {
             values = _values;
-            rb = GetComponent<Rigidbody>();
         }
 
         public void Execute(PlayerContext context)
@@ -58,7 +55,7 @@ namespace HerosCode.Toolkit.Player
             }
 
             // Movement relative to the surface, ignoring motion straight toward or away from it
-            var movement = (rb.linearVelocity - context.connectionVelocity) * Time.fixedDeltaTime;
+            var movement = (context.velocity - context.connectionVelocity) * Time.fixedDeltaTime;
             movement -= rotationPlaneNormal * Vector3.Dot(movement, rotationPlaneNormal);
             var distance = movement.magnitude;
 

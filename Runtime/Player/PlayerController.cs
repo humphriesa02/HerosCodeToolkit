@@ -7,9 +7,7 @@ namespace HerosCode.Toolkit.Player
     /// A generic player controller that utilizes a state machine
     /// </summary>
     [RequireComponent(typeof(PlayerInputSensor))]
-    [RequireComponent(typeof(PlayerWorldSensor))]
     [RequireComponent(typeof(PlayerAnimationExecutor))]
-    [RequireComponent(typeof(PlayerMovementExecutor))]
     public class PlayerController : MonoBehaviour
     {
         [Header("Player Control")]
@@ -47,7 +45,14 @@ namespace HerosCode.Toolkit.Player
             // Sensors
             playerInputSensor = GetComponent<PlayerInputSensor>();
             playerInputSensor.Initialize(context, playerValues);
+
             playerWorldSensor = GetComponent<PlayerWorldSensor>();
+            if (playerWorldSensor == null)
+            {
+                Debug.LogError("PlayerController needs a PlayerWorldSensor3D or PlayerWorldSensor2D on the same object.", this);
+                enabled = false;
+                return;
+            }
             playerWorldSensor.Initialize(context, playerValues);
 
             // Updaters
@@ -59,6 +64,12 @@ namespace HerosCode.Toolkit.Player
             playerAnimationExecutor.Initialize(context, playerValues);
 
             playerMovementExecutor = GetComponent<PlayerMovementExecutor>();
+            if (playerMovementExecutor == null)
+            {
+                Debug.LogError("PlayerController needs a PlayerMovementExecutor3D or PlayerMovementExecutor2D on the same object.", this);
+                enabled = false;
+                return;
+            }
             playerMovementExecutor.Initialize(context, playerValues);
 
             playerRollingVisualExecutor = GetComponent<PlayerRollingVisualExecutor>();
