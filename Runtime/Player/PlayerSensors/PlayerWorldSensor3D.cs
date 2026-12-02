@@ -97,7 +97,7 @@ namespace HerosCode.Toolkit.Player
 
         private void OnTriggerEnter(Collider other)
         {
-            if ((values.waterMask & (1 << other.gameObject.layer)) != 0)
+            if (IsWater(other.gameObject.layer))
             {
                 EvaluateSubmergence(other);
             }
@@ -105,58 +105,24 @@ namespace HerosCode.Toolkit.Player
 
         private void OnTriggerStay(Collider other)
         {
-            if ((values.waterMask & (1 << other.gameObject.layer)) != 0)
+            if (IsWater(other.gameObject.layer))
             {
                 EvaluateSubmergence(other);
             }
         }
 
         /// <summary>
-        /// Given a collision, determine if it is ground,
-        /// and update contact counts and normals accordingly
+        /// Feed each contact of a collision to the shared classification.
         /// </summary>
         /// <param name="collision"></param>
         private void EvaluateCollision(Collision collision)
         {
-            // TODO - fix this
-            // Informal swim check
-            if (values.waterMovement != PlayerValues.WaterMovement.None && submergence > 0f && submergence >= values.swimThreshold)
-                return;
-
             var layer = collision.gameObject.layer;
-            var minDot = GetMinDot(layer);
             for (int i = 0; i < collision.contactCount; i++)
             {
-                var normal = collision.GetContact(i).normal;
-                // Ground check
-                if (normal.y >= minDot)
+                if (AddContact(collision.GetContact(i).normal, layer))
                 {
-                    groundContactCount += 1;
-                    localGroundContactNormal += normal;
                     connectedBody = collision.rigidbody;
-                }
-                else
-                {
-                    // Steep check
-                    if (normal.y > -0.01f)
-                    {
-                        steepContactCount += 1;
-                        localSteepContactNormal += normal;
-                        if (groundContactCount == 0)
-                        {
-                            connectedBody = collision.rigidbody;
-                        }
-                    }
-                    // Climb check
-                    if (normal.y >= values.MinClimbDotProduct &&
-                       (values.climbableMask & (1 << layer)) != 0
-                       )
-                    {
-                        climbContactCount += 1;
-                        localClimbContactNormal += normal;
-                        lastClimbNormal = normal;
-                        connectedBody = collision.rigidbody;
-                    }
                 }
             }
         }
@@ -168,18 +134,15 @@ namespace HerosCode.Toolkit.Player
         /// </summary>
         private void EvaluateSubmergence(Collider collider)
         {
-            if (Physics.Raycast(rb.position + Vector3.up * values.submergenceOffset,
-                Vector3.down, out RaycastHit hit, values.submergenceRange + 1f,
-                values.waterMask, QueryTriggerInteraction.Collide)
-                )
-            {
-                submergence = 1f - hit.distance / values.submergenceRange;
-            }
-            else
-            {
-                submergence = 1f;
-            }
-            if (values.waterMovement != PlayerValues.WaterMovement.None && submergence > 0f && submergence >= values.swimThreshold)
+            var hit = Physics.Raycast(
+                rb.position + Vector3.up * values.submergenceOffset,
+                Vector3.down,
+                out RaycastHit hitInfo,
+                values.submergenceRange + 1f,
+                values.waterMask,
+                QueryTriggerInteraction.Collide);
+
+            if (ApplySubmergence(hit, hitInfo.distance))
             {
                 connectedBody = collider.attachedRigidbody;
             }
@@ -197,6 +160,7 @@ namespace HerosCode.Toolkit.Player
                 }
             }
         }
+
         private void UpdateConnectionState(PlayerContext context)
         {
             if (connectedBody == previousConnectedBody)

@@ -141,15 +141,90 @@ namespace HerosCode.Toolkit.Player
         /// </summary>
         /// <returns></returns>
         protected abstract bool ProbeGround(PlayerContext context, out Vector3 normal);
-        // <summary>
+
+        /// <summary>
         /// Is the water surface close enough to the player to keep swimming?
         /// </summary>
         protected abstract bool ProbeWater();
+
         /// <summary>
         /// Resolve the body we're connected to (platform etc.) and set the
         /// connection velocities on the context.
         /// </summary>
         protected abstract void CollectConnectedBodyData();
+
+
+        /// <summary>
+        /// Given one contact (its normal and the layer of what we touched), determine
+        /// if it is ground, steep or climbable, and update contact counts and normals.
+        /// </summary>
+        protected bool AddContact(Vector3 normal, int layer)
+        {
+            // TODO - fix this
+            // Informal swim check
+            if (values.waterMovement != PlayerValues.WaterMovement.None && submergence > 0f && submergence >= values.swimThreshold)
+                return false;
+
+            var connect = false;
+
+            // Ground check
+            if (normal.y >= GetMinDot(layer))
+            {
+                groundContactCount += 1;
+                localGroundContactNormal += normal;
+                connect = true;
+            }
+            else
+            {
+                // Steep check
+                if (normal.y > -0.01f)
+                {
+                    steepContactCount += 1;
+                    localSteepContactNormal += normal;
+                    if (groundContactCount == 0)
+                    {
+                        connect = true;
+                    }
+                }
+                // Climb check
+                if (normal.y >= values.MinClimbDotProduct &&
+                   (values.climbableMask & (1 << layer)) != 0
+                   )
+                {
+                    climbContactCount += 1;
+                    localClimbContactNormal += normal;
+                    lastClimbNormal = normal;
+                    connect = true;
+                }
+            }
+
+            return connect;
+        }
+
+        /// <summary>
+        /// Is this layer one of the water layers?
+        /// </summary>
+        protected bool IsWater(int layer)
+        {
+            return (values.waterMask & (1 << layer)) != 0;
+        }
+
+        /// <summary>
+        /// Given the result of the downward water raycast, work out how
+        /// "in" the water we are. No hit means the probe starts inside the
+        /// volume, so we're fully submerged.
+        ///
+        /// Returns true if the water's body should become the connected body
+        /// (only when we're deep enough to be swimming).
+        /// </summary>
+        protected bool ApplySubmergence(bool hit, float hitDistance)
+        {
+            submergence = hit ? 1f - hitDistance / values.submergenceRange : 1f;
+
+            return values.waterMovement != PlayerValues.WaterMovement.None
+                && submergence > 0f
+                && submergence >= values.swimThreshold;
+        }
 
         /// <summary>
         /// Crevice check, checks "are the steep surfaces I'm touching
