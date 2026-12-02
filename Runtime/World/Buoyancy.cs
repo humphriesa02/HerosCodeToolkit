@@ -4,11 +4,10 @@ namespace HerosCode.Toolkit.Misc
 {
     /// <summary>
     /// Simple buoyancy script.
-    /// Applied to an object with a RigidBody,
-    /// they will float in water bodies
+    /// Applied to an object with a Rigidbody (or Rigidbody2D),
+    /// they will float in water bodies.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
-    public class Buoyancy : MonoBehaviour
+    public abstract class Buoyancy : MonoBehaviour
     {
         [SerializeField, Tooltip("How far above each buoyancy point the water probe starts (meters)")]
         private float submergenceOffset = 0.5f;
@@ -31,13 +30,45 @@ namespace HerosCode.Toolkit.Misc
         [SerializeField, Tooltip("The layer that represents water")]
         private LayerMask waterMask = 0;
 
-        private Rigidbody body;
         private float[] submergence;
 
-        private void Awake()
-        {
-            body = GetComponent<Rigidbody>();
+        protected LayerMask WaterMask => waterMask;
 
+        #region Subclass hooks
+
+        /// <summary>
+        /// Is the body asleep? A sleeping body stays asleep instead of being woken by buoyancy.
+        /// </summary>
+        protected abstract bool IsSleeping { get; }
+
+        /// <summary>
+        /// Push the body up against its own gravity at a world point.
+        /// 'lift' is a multiple of gravity: 1 cancels gravity for this point.
+        /// </summary>
+        protected abstract void ApplyLift(Vector3 worldPoint, float lift);
+
+        /// <summary>
+        /// Multiply linear and angular velocity by the same factor (0..1).
+        /// </summary>
+        protected abstract void ApplyDrag(float factor);
+
+        /// <summary>
+        /// Cast straight down looking for the water surface. Must hit triggers.
+        /// </summary>
+        protected abstract bool RaycastWater(Vector3 origin, float distance, out float hitDistance);
+
+        /// <summary>
+        /// Is this point actually inside a water volume?
+        /// </summary>
+        protected abstract bool IsInWater(Vector3 point);
+
+        #endregion
+
+        /// <summary>
+        /// Subclasses override to fetch their body, then call base.Awake.
+        /// </summary>
+        protected virtual void Awake()
+        {
             // An unassigned array would throw, so fall back to one point at the pivot
             if (buoyancyOffsets == null || buoyancyOffsets.Length == 0)
             {
@@ -46,10 +77,10 @@ namespace HerosCode.Toolkit.Misc
             submergence = new float[buoyancyOffsets.Length];
         }
 
-        private void FixedUpdate()
+        protected virtual void FixedUpdate()
         {
             var count = buoyancyOffsets.Length;
-            var buoyancyFactor = -buoyancy / count;
+            var liftPerPoint = buoyancy / count;
             var totalSubmergence = 0f;
 
             for (var i = 0; i < count; i++)
@@ -57,11 +88,7 @@ namespace HerosCode.Toolkit.Misc
                 if (submergence[i] <= 0f) continue;
 
                 // Each point pushes against gravity, scaled by how deep it is
-                body.AddForceAtPosition(
-                    Physics.gravity * (buoyancyFactor * submergence[i]),
-                    transform.TransformPoint(buoyancyOffsets[i]),
-                    ForceMode.Acceleration
-                );
+                ApplyLift(transform.TransformPoint(buoyancyOffsets[i]), liftPerPoint * submergence[i]);
 
                 totalSubmergence += submergence[i];
 
@@ -73,32 +100,24 @@ namespace HerosCode.Toolkit.Misc
 
             // One drag for the whole body, based on the average submergence.
             // Exponential drag is always between 0 and 1 and behaves the same at any step size
-            var drag = Mathf.Exp(-waterDrag * (totalSubmergence / count) * Time.fixedDeltaTime);
-            body.linearVelocity *= drag;
-            body.angularVelocity *= drag;
+            ApplyDrag(Mathf.Exp(-waterDrag * (totalSubmergence / count) * Time.fixedDeltaTime));
         }
 
-        private void OnTriggerEnter(Collider other)
+        /// <summary>
+        /// Is this layer one of the water layers?
+        /// </summary>
+        protected bool IsWater(int layer)
         {
-            if (IsWater(other)) EvaluateSubmergence();
-        }
-
-        private void OnTriggerStay(Collider other)
-        {
-            // A sleeping body stays asleep instead of being woken by buoyancy
-            if (!body.IsSleeping() && IsWater(other)) EvaluateSubmergence();
-        }
-
-        private bool IsWater(Collider other)
-        {
-            return (waterMask & (1 << other.gameObject.layer)) != 0;
+            return (waterMask & (1 << layer)) != 0;
         }
 
         /// <summary>
         /// For each point, raycast down from above it to find the water surface.
-        /// Hit distance 0 = just touching the surface, hit distance = range = fully submerged.
+        /// Hit distance 0 = the surface is at probe height, so the point is fully submerged.
+        /// Hit distance >= range = the surface is too far below, so the point is not submerged.
+        /// Subclasses call this from their trigger callbacks.
         /// </summary>
-        private void EvaluateSubmergence()
+        protected void EvaluateSubmergence()
         {
             var probeOffset = Vector3.up * submergenceOffset;
 
@@ -106,13 +125,11 @@ namespace HerosCode.Toolkit.Misc
             {
                 var p = probeOffset + transform.TransformPoint(buoyancyOffsets[i]);
 
-                if (Physics.Raycast(
-                        p, Vector3.down, out RaycastHit hit, submergenceRange + 1f,
-                        waterMask, QueryTriggerInteraction.Collide))
+                if (RaycastWater(p, submergenceRange + 1f, out float hitDistance))
                 {
-                    submergence[i] = Mathf.Clamp01(1f - hit.distance / submergenceRange);
+                    submergence[i] = Mathf.Clamp01(1f - hitDistance / submergenceRange);
                 }
-                else if (!safeFloating || Physics.CheckSphere(p, 0.01f, waterMask, QueryTriggerInteraction.Collide))
+                else if (!safeFloating || IsInWater(p))
                 {
                     // The probe starts inside the water volume, and a ray doesn't hit a collider it begins inside
                     submergence[i] = 1f;

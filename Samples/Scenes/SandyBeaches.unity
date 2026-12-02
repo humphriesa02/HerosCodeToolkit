@@ -339,27 +339,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 53d5f31c648a7cf47ba3139b6ef25b6b, type: 3}
   m_PrefabInstance: {fileID: 319307553}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &156478386
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 156478384}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9342b70125753542ae8398e8b945041, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy
-  submergenceOffset: 0.5
-  submergenceRange: 1
-  buoyancy: 1.5
-  buoyancyOffsets: []
-  safeFloating: 0
-  waterDrag: 1
-  waterMask:
-    serializedVersion: 2
-    m_Bits: 16
 --- !u!65 &156478387
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -408,6 +387,27 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &156478389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 156478384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e089f9c90956a8e47b4cd27338fbd605, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy3D
+  submergenceOffset: 0.5
+  submergenceRange: 1
+  buoyancy: 1
+  buoyancyOffsets: []
+  safeFloating: 0
+  waterDrag: 1
+  waterMask:
+    serializedVersion: 2
+    m_Bits: 16
 --- !u!1 &185205411
 GameObject:
   m_ObjectHideFlags: 0
@@ -743,7 +743,7 @@ PrefabInstance:
       addedObject: {fileID: 156478387}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 53d5f31c648a7cf47ba3139b6ef25b6b, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 156478386}
+      addedObject: {fileID: 156478389}
   m_SourcePrefab: {fileID: 100100000, guid: 53d5f31c648a7cf47ba3139b6ef25b6b, type: 3}
 --- !u!1 &343395628
 GameObject:
@@ -1153,31 +1153,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 85be91139b937354a882cbf85ed121bd, type: 3}
   m_PrefabInstance: {fileID: 1177918342}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &683388716
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 683388715}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9342b70125753542ae8398e8b945041, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy
-  submergenceOffset: 0.25
-  submergenceRange: 0.25
-  buoyancy: 1.5
-  buoyancyOffsets:
-  - {x: 0.5, y: 0, z: 0.5}
-  - {x: 0.5, y: 0, z: -0.5}
-  - {x: -0.5, y: 0, z: 0.5}
-  - {x: -0.5, y: 0, z: -0.5}
-  safeFloating: 1
-  waterDrag: 1
-  waterMask:
-    serializedVersion: 2
-    m_Bits: 16
 --- !u!65 &683388717
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1231,6 +1206,31 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 85be91139b937354a882cbf85ed121bd, type: 3}
   m_PrefabInstance: {fileID: 1177918342}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &683388722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683388715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e089f9c90956a8e47b4cd27338fbd605, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy3D
+  submergenceOffset: 0.5
+  submergenceRange: 1
+  buoyancy: 1
+  buoyancyOffsets:
+  - {x: -0.5, y: -0.5, z: -0.5}
+  - {x: 0.5, y: -0.5, z: -0.5}
+  - {x: -0.5, y: -0.5, z: 0.5}
+  - {x: 0.5, y: -0.5, z: 0.5}
+  safeFloating: 1
+  waterDrag: 1
+  waterMask:
+    serializedVersion: 2
+    m_Bits: 16
 --- !u!1001 &712055866
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1760,7 +1760,7 @@ PrefabInstance:
       addedObject: {fileID: 683388717}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 85be91139b937354a882cbf85ed121bd, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 683388716}
+      addedObject: {fileID: 683388722}
   m_SourcePrefab: {fileID: 100100000, guid: 85be91139b937354a882cbf85ed121bd, type: 3}
 --- !u!1 &1326352477
 GameObject:
