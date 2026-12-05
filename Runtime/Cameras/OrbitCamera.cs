@@ -46,6 +46,9 @@ namespace HerosCode.Toolkit.Cameras
         [SerializeField, Tooltip("If set in the mask, we will count the layer as an obstruction")]
         private LayerMask obstructionMask = -1;
 
+        [SerializeField, Range(1f, 720f), Tooltip("How fast the camera swings to face the lock-on direction, in degrees per second")]
+        private float lockOnTurnSpeed = 360f;
+
         [Header("Input")]
         [SerializeField, Range(1f, 360f), Tooltip("Rotation speed when using joystick in degrees per second")]
         private float joyStickRotationSpeed = 90f;
@@ -95,7 +98,7 @@ namespace HerosCode.Toolkit.Cameras
             transform.localRotation = Quaternion.Euler(orbitAngles);
         }
 
-        public void UpdateCamera(Vector2 input, bool mouseBased)
+        public void UpdateCamera(Vector2 input, bool mouseBased, bool lockOn, Vector3 lockDirection)
         {
             // Measured quantities use the real frame time, applied steps use the clamped one
             float rawDt = Time.unscaledDeltaTime;
@@ -103,8 +106,10 @@ namespace HerosCode.Toolkit.Cameras
 
             UpdateFocusPoint(rawDt, dt);
 
+            bool rotated = lockOn ? LockOnRotation(lockDirection, dt) : (ManualRotation(input, mouseBased, dt) || AutomaticRotation(dt));
+
             Quaternion lookRotation;
-            if (ManualRotation(input, mouseBased, dt) || AutomaticRotation(dt))
+            if (rotated)
             {
                 ConstrainAngles();
                 lookRotation = Quaternion.Euler(orbitAngles);
@@ -165,6 +170,20 @@ namespace HerosCode.Toolkit.Cameras
             Vector2 instantVelocity = frameMovement / Mathf.Max(rawDt, MIN_DT);
             float alpha = 1f - Mathf.Exp(-rawDt / velocitySmoothTime);
             smoothedFocusVelocity = Vector2.Lerp(smoothedFocusVelocity, instantVelocity, alpha);
+        }
+
+        private bool LockOnRotation(Vector3 lockDirection, float dt)
+        {
+            // Only the horizontal part matters. Ignore up and down.
+            Vector2 flat = new Vector2(lockDirection.x, lockDirection.z);
+            if (flat.sqrMagnitude < ROTATION_EPSILON) return false;   // no horizontal direction to follow
+
+            float targetYaw = GetAngle(flat.normalized);
+            orbitAngles.y = Mathf.MoveTowardsAngle(orbitAngles.y, targetYaw, lockOnTurnSpeed * dt);
+
+            // Reset the auto-align timer so it doesn't kick in the instant we release
+            lastManualRotationTime = Time.unscaledTime;
+            return true;
         }
 
         /// <summary>

@@ -103,7 +103,7 @@ namespace HerosCode.Toolkit.Player
             playerLocomotionStateUpdater.LateTick(context);
 
             // Apply rotations to player if player controlled camera
-            if (playerControlledCamera) playerCamera.UpdateCamera(context.lookInput, context.lookViaMouse);
+            if (playerControlledCamera) playerCamera.UpdateCamera(context.lookInput, context.lookViaMouse, context.isLockedOn, context.lookDirection);
         }
 
         private void FixedUpdate()

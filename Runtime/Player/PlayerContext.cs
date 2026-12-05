@@ -63,6 +63,7 @@ namespace HerosCode.Toolkit.Player
         public bool isClimbing; // On a wall, climbing
         public bool inWater; // in water, not necessarily *swimming*
         public bool isSwimming; // Swimming within the water. Gated by logic and deeper submergence (can't swim unless enabled)
+        public bool isLockedOn; // Locked on to a target, so we can strafe and move around it
         public float submergence;
         public bool isRolling;
         public bool snapToGround;

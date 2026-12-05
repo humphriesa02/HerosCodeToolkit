@@ -77,6 +77,7 @@ namespace HerosCode.Toolkit.Player
         /// <param name="c"></param>
         public static void FaceMoveDirection(PlayerContext c)
         {
+            if (c.isLockedOn) return;
             var dir = c.desiredVelocity;
             dir.y = 0f;
             if (dir.sqrMagnitude > 0.0001f) c.lookDirection = dir;

@@ -11,6 +11,7 @@ namespace HerosCode.Toolkit.Player
         public WaterDiveAction waterDiveAction;
         public PunchAction punchAction;
         public RollAction rollAction;
+        public LockOnAction lockOnAction;
         private readonly List<(PlayerButton button, IPlayerAction action)> bindings = new();
         private readonly IPlayerAction[] active = new IPlayerAction[(int)PlayerButton.Count];
 
@@ -24,12 +25,14 @@ namespace HerosCode.Toolkit.Player
             waterDiveAction = new(values);
             punchAction = new(values);
             rollAction = new(values, PlayerButton.RightTrigger);
+            lockOnAction = new(PlayerButton.LeftTrigger);
 
             //Bind(PlayerButton.South, tripleJumpAction);
             Bind(PlayerButton.South, jumpAction);
             Bind(PlayerButton.East, diveAction);
             Bind(PlayerButton.East, punchAction);
             Bind(PlayerButton.RightTrigger, rollAction);
+            Bind(PlayerButton.LeftTrigger, lockOnAction);
         }
 
         public void Tick(PlayerContext context)
