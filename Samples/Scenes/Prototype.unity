@@ -46966,7 +46966,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 3572647411627936100, guid: 4c38479097a756a43832b5fb5c924f30, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1640212492}
+      addedObject: {fileID: 1640212498}
   m_SourcePrefab: {fileID: 100100000, guid: 4c38479097a756a43832b5fb5c924f30, type: 3}
 --- !u!4 &1337703986 stripped
 Transform:
@@ -49524,7 +49524,7 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 3572647411627936100, guid: 4c38479097a756a43832b5fb5c924f30, type: 3}
   m_PrefabInstance: {fileID: 1337703985}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1640212492
+--- !u!114 &1640212498
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -49533,14 +49533,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 1640212486}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9342b70125753542ae8398e8b945041, type: 3}
+  m_Script: {fileID: 11500000, guid: e089f9c90956a8e47b4cd27338fbd605, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy
+  m_EditorClassIdentifier: HerosCode.Toolkit.Runtime::HerosCode.Toolkit.Misc.Buoyancy3D
   submergenceOffset: 0.5
   submergenceRange: 1
-  buoyancy: 1.5
+  buoyancy: 1
   buoyancyOffsets: []
-  safeFloating: 0
+  safeFloating: 1
   waterDrag: 1
   waterMask:
     serializedVersion: 2
