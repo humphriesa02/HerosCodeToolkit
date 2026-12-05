@@ -37,5 +37,8 @@ namespace HerosCode.Toolkit.Player
             // context.gravityVelocity.y = Mathf.Sqrt(height * -3.0f * context.gravityValue);
             // context.animTrigger = animTriggers[step];
         }
+
+        public bool Tick(PlayerContext context) => false;
+        public void End(PlayerContext context) { }
     }
 }

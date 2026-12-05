@@ -11,5 +11,7 @@ namespace HerosCode.Toolkit.Player
     {
         bool CanStart(PlayerContext context);
         void Start(PlayerContext context);
+        bool Tick(PlayerContext context);   // return false when the action is finished
+        void End(PlayerContext context);    // cleanup (also called if interrupted)
     }
 }

@@ -43,5 +43,8 @@ namespace HerosCode.Toolkit.Player
 
             // lastDiveLanding = context.landingCount;
         }
+
+        public bool Tick(PlayerContext context) => false;
+        public void End(PlayerContext context) { }
     }
 }

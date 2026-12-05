@@ -14,5 +14,7 @@ namespace HerosCode.Toolkit.Player
             context.pendingImpulse += Vector3.down * values.diveImpulse;
             context.animTrigger = "dive";
         }
+        public bool Tick(PlayerContext context) => false;
+        public void End(PlayerContext context) { }
     }
 }

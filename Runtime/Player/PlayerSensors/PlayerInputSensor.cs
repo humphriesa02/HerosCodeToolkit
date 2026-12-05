@@ -15,8 +15,8 @@ namespace HerosCode.Toolkit.Player
 
         private InputAction moveAction; // Movement
         private InputAction lookAction; // For camera, mainly
-        private InputAction primaryButtonAction;
-        private InputAction secondaryButtonAction;
+
+        private InputAction[] buttonActions;
 
         private const float MaxPressAge = 999f;
 
@@ -25,8 +25,21 @@ namespace HerosCode.Toolkit.Player
             playerInput = GetComponent<PlayerInput>();
             moveAction = playerInput.actions["Move"];
             lookAction = playerInput.actions["Look"];
-            primaryButtonAction = playerInput.actions["Primary"];
-            secondaryButtonAction = playerInput.actions["Secondary"];
+
+            // Grab all button actions via <see cref="PlayerButton"/> enum
+            buttonActions = new InputAction[(int)PlayerButton.Count];
+            for (var i = 0; i < buttonActions.Length; i++)
+            {
+                // If the PlayerInputActions asset doesn't have a binding for this button, it will return null,
+                // so ensure that the PlayerInputActions asset has all the buttons defined in the PlayerButton enum.
+                var buttonName = ((PlayerButton)i).ToString();
+                buttonActions[i] = playerInput.actions.FindAction(buttonName, false);
+
+                if (buttonActions[i] == null)
+                {
+                    Debug.LogWarning($"PlayerInputSensor: no action named '{buttonName}' in the Input Actions asset. That button will be ignored.", this);
+                }
+            }
         }
 
         public void CollectData(PlayerContext context)
@@ -38,8 +51,12 @@ namespace HerosCode.Toolkit.Player
             context.lookInput = lookAction.ReadValue<Vector2>();
             context.lookViaMouse = lookAction.activeControl?.device is Mouse;
 
-            context.primaryPressedTime = primaryButtonAction.WasPressedThisFrame() ? 0f : Mathf.Min(context.primaryPressedTime + Time.deltaTime, MaxPressAge);
-            context.secondaryPressedTime = secondaryButtonAction.WasPressedThisFrame() ? 0f : Mathf.Min(context.secondaryPressedTime + Time.deltaTime, MaxPressAge);
+            // Loop through the button actions, updating the context's button states
+            for (var i = 0; i < buttonActions.Length; i++)
+            {
+                if (buttonActions[i] == null) continue;
+                context.buttons[i].Update(buttonActions[i]);
+            }          
         }
 
         public void ClearData(PlayerContext context) { }

@@ -135,7 +135,7 @@ MonoBehaviour:
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Gamepad
-  m_DefaultActionMap: Platformer
+  m_DefaultActionMap: 70f96e4b-015d-4cae-bd6a-6f313b2a8e51
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!114 &7694238231349379544

@@ -38,10 +38,18 @@ namespace HerosCode.Toolkit.Player
         public float verticalInput;
         public bool lookViaMouse; // set to true if the action is done via the mouse movement deltas
 
-        // Swapped from bools to floats
-        // to introduce input buffers
-        public float primaryPressedTime = 999f;
-        public float secondaryPressedTime = 999f;
+        public PlayerButtonState[] buttons = CreateButtons();
+
+        static PlayerButtonState[] CreateButtons()
+        {
+            var array = new PlayerButtonState[(int)PlayerButton.Count];
+            for (var i = 0; i < array.Length; i++)
+            {
+                array[i] = new PlayerButtonState();
+            }
+            return array;
+        }
+        public PlayerButtonState Button(PlayerButton b) => buttons[(int)b];
         #endregion
 
         #region Animation
@@ -59,37 +67,6 @@ namespace HerosCode.Toolkit.Player
         public bool isRolling;
         public bool snapToGround;
         #endregion
-
-        /// <summary>
-        /// Maps Action derived <see cref="Keybind"/>
-        /// to context specific pressed bools
-        /// </summary>
-        /// <param name="keybind"></param>
-        /// <returns></returns>
-        public bool WasPressed(Keybind keybind, float window)
-        {
-            switch (keybind)
-            {
-                case Keybind.Primary:
-                    return primaryPressedTime <= window;
-                case Keybind.Secondary:
-                    return secondaryPressedTime <= window;
-            }
-            return false;
-        }
-
-        public void ConsumePress(Keybind keybind)
-        {
-            switch (keybind)
-            {
-                case Keybind.Primary:
-                    primaryPressedTime = 999f;
-                    break;
-                case Keybind.Secondary:
-                    secondaryPressedTime = 999f;
-                    break;
-            }
-        }
 
         /// <summary>
         /// Clears the one-frame requests that states and actions write.

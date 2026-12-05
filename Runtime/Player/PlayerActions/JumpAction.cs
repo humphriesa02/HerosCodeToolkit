@@ -55,5 +55,8 @@ namespace HerosCode.Toolkit.Player
             context.pendingImpulse += jumpDirection * jumpSpeed;
             context.animTrigger = "jump";
         }
+
+        public bool Tick(PlayerContext context) => false;
+        public void End(PlayerContext context) { }
     }
 }

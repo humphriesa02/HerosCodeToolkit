@@ -27,5 +27,9 @@ namespace HerosCode.Toolkit.Player
             // Do some crazy punch logic boi
             context.animTrigger = "punch";
         }
+
+
+        public bool Tick(PlayerContext context) => false;
+        public void End(PlayerContext context) { }
     }
 }
