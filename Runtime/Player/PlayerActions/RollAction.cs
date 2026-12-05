@@ -13,15 +13,7 @@ namespace HerosCode.Toolkit.Player
             this.activationButton = activationButton;
         }
 
-        public bool CanStart(PlayerContext context)
-        {
-            if (!context.isClimbing && !context.inWater)
-            {
-                return true;
-            }
-
-            return false;
-        }
+        public bool CanStart(PlayerContext context) => context.onGround && !context.isClimbing && !context.isSwimming;
 
         public void Start(PlayerContext context)
         {
@@ -30,7 +22,7 @@ namespace HerosCode.Toolkit.Player
 
         public bool Tick(PlayerContext context)
         {
-            return context.Button(activationButton).Held;
+            return context.Button(activationButton).Held && !context.isClimbing && !context.isSwimming;
         }
 
         public void End(PlayerContext context)
